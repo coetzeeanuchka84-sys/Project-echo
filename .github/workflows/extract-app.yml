@@ -2,9 +2,6 @@ name: Extract Project Echo web app
 on:
   push:
     branches: [main]
-    paths:
-      - 'project_echo_android_app.zip'
-      - '.github/workflows/extract-app.yml'
   workflow_dispatch:
 permissions:
   contents: write
