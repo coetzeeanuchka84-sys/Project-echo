@@ -1,0 +1,36 @@
+name: Extract Project Echo web app
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'project_echo_android_app.zip'
+      - '.github/workflows/extract-app.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Extract web app files
+        run: |
+          mkdir -p /tmp/project_echo
+          unzip -o project_echo_android_app.zip -d /tmp/project_echo
+          cp -R /tmp/project_echo/project_echo/. .
+          test -s index.html
+          test -s manifest.webmanifest
+          test -s sw.js
+          test -s icon.svg
+      - name: Commit extracted app
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html sw.js manifest.webmanifest icon.svg
+          if git diff --cached --quiet; then
+            echo "No extracted app changes to commit."
+          else
+            git commit -m "Extract Project Echo installable web app"
+            git push
+          fi
