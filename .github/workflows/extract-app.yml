@@ -1,14 +1,22 @@
 name: Extract Project Echo web app
 on:
   workflow_dispatch:
+
+concurrency:
+  group: project-echo-extract-main
+  cancel-in-progress: false
+
 permissions:
   contents: write
+
 jobs:
   extract:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Extract web app files
         run: |
           mkdir -p /tmp/project_echo
@@ -27,5 +35,6 @@ jobs:
             echo "No extracted app changes to commit."
           else
             git commit -m "Extract Project Echo installable web app"
-            git push
+            git pull --rebase origin main
+            git push origin HEAD:main
           fi
